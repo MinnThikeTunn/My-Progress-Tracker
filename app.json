@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ProgressApp",
-    "slug": "ProgressApp",
+    "name": "Momentum Mirror",
+    "slug": "momentum-mirror",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "progressapp",
+    "scheme": "momentum-mirror",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
