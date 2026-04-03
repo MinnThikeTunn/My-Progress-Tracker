@@ -1,73 +1,128 @@
 import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Tabs } from 'expo-router';
+import { View, StyleSheet, Platform, Text } from 'react-native';
+import { Flower, FileText, History, Settings } from 'lucide-react-native';
 
 import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
+import { useThemeStore } from '@/hooks/useThemeStore';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { theme } = useThemeStore();
+  const colors = Colors[theme ?? 'dark'];
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
+        headerShown: false,
+        tabBarStyle: {
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: colors.background,
+          borderTopLeftRadius: 32,
+          borderTopRightRadius: 32,
+          height: 84,
+          paddingBottom: 20,
+          paddingTop: 12,
+          borderTopWidth: 0,
+          elevation: 10,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -10 },
+          shadowOpacity: 0.2,
+          shadowRadius: 20,
+        },
+        tabBarLabelStyle: {
+          fontFamily: Platform.OS === 'ios' ? 'Manrope' : 'sans-serif',
+          fontSize: 10,
+          fontWeight: '600',
+          letterSpacing: 1,
+          textTransform: 'uppercase',
+          marginTop: 4,
+        },
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? [styles.activeTabIcon, { backgroundColor: colors.primary }] : null}>
+              <Flower size={focused ? 24 : 28} color={focused ? colors.background : color} fill={focused ? colors.background : 'none'} />
+            </View>
           ),
+          tabBarLabel: ({ color, focused }) => (
+            <Text style={[styles.tabLabel, { color: focused ? colors.primary : color }]}>Home</Text>
+          )
         }}
       />
       <Tabs.Screen
         name="daily-log"
         options={{
-          title: 'Daily Log',
-          tabBarIcon: ({ color }) => <TabBarIcon name="pencil" color={color} />,
+          title: 'Log',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? [styles.activeTabIcon, { backgroundColor: colors.primary }] : null}>
+              <FileText size={focused ? 24 : 28} color={focused ? colors.background : color} />
+            </View>
+          ),
+          tabBarLabel: ({ color, focused }) => (
+            <Text style={[styles.tabLabel, { color: focused ? colors.primary : color }]}>Log</Text>
+          )
         }}
       />
       <Tabs.Screen
         name="history-timeline"
         options={{
           title: 'History',
-          tabBarIcon: ({ color }) => <TabBarIcon name="history" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? [styles.activeTabIcon, { backgroundColor: colors.primary }] : null}>
+              <History size={focused ? 24 : 28} color={focused ? colors.background : color} />
+            </View>
+          ),
+          tabBarLabel: ({ color, focused }) => (
+            <Text style={[styles.tabLabel, { color: focused ? colors.primary : color }]}>History</Text>
+          )
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color }) => <TabBarIcon name="gear" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? [styles.activeTabIcon, { backgroundColor: colors.primary }] : null}>
+              <Settings size={focused ? 24 : 28} color={focused ? colors.background : color} fill={focused ? colors.background : 'none'} />
+            </View>
+          ),
+          tabBarLabel: ({ color, focused }) => (
+            <Text style={[styles.tabLabel, { color: focused ? colors.primary : color }]}>Settings</Text>
+          )
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  activeTabIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+    shadowColor: '#4edea3',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  tabLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginTop: 4,
+    textAlign: 'center',
+  }
+});

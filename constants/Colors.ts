@@ -1,19 +1,68 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
+const primary = "#4edea3";
+const secondary = "#adc6ff";
+const background = "#0e1417";
+const onSurface = "#dee3e7";
+const onSurfaceVariant = "#bbcabf";
 
-export default {
+export const Colors = {
   light: {
-    text: '#000',
-    background: '#fff',
-    tint: tintColorLight,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorLight,
+    text: "#000",
+    background: "#fff",
+    tint: primary,
+    tabIconDefault: "#ccc",
+    tabIconSelected: primary,
+    primary,
+    primaryContainer: "#10b981",
+    onPrimary: "#003824",
+    secondary,
+    secondaryContainer: "#d4e0ff",
+    onSecondary: "#002e6a",
+    tertiary: "#ffb95f",
+    surface: "#fff",
+    onSurface: "#000",
+    onSurfaceVariant: "#666",
+    surfaceContainerLow: "#f0f0f0",
+    surfaceContainerHigh: "#e0e0e0",
+    surfaceContainerHighest: "#d0d0d0",
+    surfaceContainerLowest: "#f8f8f8",
+    surfaceContainer: "#e8e8e8",
+    surfaceBright: "#f5f5f5",
+    outline: "#86948a",
+    outlineVariant: "rgba(0,0,0,0.1)",
+    onBackground: "#000",
+    surfaceVariant: "#e8e8e8",
+    error: "#ba1a1a",
+    errorContainer: "#ffdad6",
   },
   dark: {
-    text: '#fff',
-    background: '#000',
-    tint: tintColorDark,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorDark,
+    text: onSurface,
+    background: background,
+    tint: primary,
+    tabIconDefault: "#86948a",
+    tabIconSelected: primary,
+    primary,
+    primaryContainer: "#10b981",
+    onPrimary: "#003824",
+    secondary,
+    secondaryContainer: "#0566d9",
+    onSecondary: "#002e6a",
+    tertiary: "#ffb95f",
+    onBackground: "#dee3e7",
+    surface: "#0e1417",
+    onSurface,
+    surfaceVariant: "#303639",
+    onSurfaceVariant,
+    outline: "#86948a",
+    outlineVariant: "#3c4a42",
+    surfaceContainerLowest: "#090f12",
+    surfaceContainerLow: "#161c1f",
+    surfaceContainer: "#1a2024",
+    surfaceContainerHigh: "#252b2e",
+    surfaceContainerHighest: "#303639",
+    surfaceBright: "#343a3d",
+    error: "#ffb4ab",
+    errorContainer: "#93000a",
   },
 };
+
+export default Colors;
