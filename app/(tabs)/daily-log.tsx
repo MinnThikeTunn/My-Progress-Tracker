@@ -1,35 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, ScrollView, View, Text, TextInput, Pressable, Dimensions, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withDelay,
-  withSpring,
-  withSequence,
-  Easing,
-  interpolateColor,
-} from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
-import { 
-  ArrowRight, 
-  Camera, 
-  Bolt, 
-  Sparkles, 
-  Orbit
-} from 'lucide-react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import Svg, { Rect, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
+import * as Haptics from 'expo-haptics';
+import {
+    ArrowRight,
+    Bolt,
+    Camera,
+    Orbit,
+    Sparkles
+} from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { Dimensions, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withSequence,
+    withSpring,
+    withTiming
+} from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, Rect, Stop, LinearGradient as SvgLinearGradient } from 'react-native-svg';
 
 import Colors from '@/constants/Colors';
 import { useThemeStore } from '@/hooks/useThemeStore';
 import { ANIMATION_DURATION, shouldReduceMotion } from '@/utils/animations';
 
 const { width } = Dimensions.get('window');
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const AnimatedMaterialIcons = Animated.createAnimatedComponent(MaterialIcons);
 
 const MoodIcon = ({ index, selected, onSelect, color }: { index: number, selected: boolean, onSelect: () => void, color: string }) => {
   const scale = useSharedValue(1);
@@ -66,13 +62,15 @@ const MoodIcon = ({ index, selected, onSelect, color }: { index: number, selecte
   };
   
   return (
-    <AnimatedPressable onPress={handleSelect} style={animatedStyle}>
-      <AnimatedMaterialIcons 
-        name={icons[index] as any}
-        size={36} 
-        color={selected ? color : Colors.dark.onSurfaceVariant + '40'} 
-      />
-    </AnimatedPressable>
+    <Pressable onPress={handleSelect}>
+      <Animated.View style={animatedStyle}>
+        <MaterialIcons 
+          name={icons[index] as any}
+          size={36} 
+          color={selected ? color : Colors.dark.onSurfaceVariant + '40'} 
+        />
+      </Animated.View>
+    </Pressable>
   );
 };
 
@@ -111,34 +109,35 @@ const EffortNode = ({ num, selected, onSelect, colors }: { num: number, selected
   };
 
   return (
-    <AnimatedPressable
-      onPress={handleSelect}
-      style={[
-        styles.effortNode,
-        selected ? styles.selectedEffortNode : { backgroundColor: colors.surfaceContainerHighest },
-        animatedStyle
-      ]}
-    >
-      {selected && (
-        <View style={StyleSheet.absoluteFill}>
-          <Svg width="100%" height="100%">
-            <Defs>
-              <SvgLinearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <Stop offset="0%" stopColor={colors.primary} />
-                <Stop offset="100%" stopColor={colors.primaryContainer} />
-              </SvgLinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" rx={24} fill="url(#grad)" />
-          </Svg>
-        </View>
-      )}
-      <Text style={[
-        styles.effortText,
-        { color: selected ? colors.onPrimary : colors.onSurface }
-      ]}>
-        {num}
-      </Text>
-    </AnimatedPressable>
+    <Pressable onPress={handleSelect}>
+      <Animated.View
+        style={[
+          styles.effortNode,
+          selected ? styles.selectedEffortNode : { backgroundColor: colors.surfaceContainerHighest },
+          animatedStyle
+        ]}
+      >
+        {selected && (
+          <View style={StyleSheet.absoluteFill}>
+            <Svg width="100%" height="100%">
+              <Defs>
+                <SvgLinearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <Stop offset="0%" stopColor={colors.primary} />
+                  <Stop offset="100%" stopColor={colors.primaryContainer} />
+                </SvgLinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" rx={24} fill="url(#grad)" />
+            </Svg>
+          </View>
+        )}
+        <Text style={[
+          styles.effortText,
+          { color: selected ? colors.onPrimary : colors.onSurface }
+        ]}>
+          {num}
+        </Text>
+      </Animated.View>
+    </Pressable>
   );
 };
 
@@ -219,6 +218,10 @@ export default function LogScreen() {
     transform: [{ translateY: uploadTranslateY.value }, { scale: uploadScale.value }],
   }));
 
+  const uploadIconAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: uploadIconScale.value }],
+  }));
+
   const submitStyle = useAnimatedStyle(() => ({
     opacity: submitOpacity.value,
     transform: [{ translateY: submitTranslateY.value }, { scale: submitScale.value }],
@@ -228,17 +231,6 @@ export default function LogScreen() {
     opacity: quoteOpacity.value,
     transform: [{ translateY: quoteTranslateY.value }],
   }));
-
-  const textInputGlowStyle = useAnimatedStyle(() => {
-    const glowColor = interpolateColor(
-      focusGlow.value,
-      [0, 1],
-      ['transparent', colors.secondary]
-    );
-    return {
-      borderBottomColor: glowColor,
-    };
-  });
 
   const handleFocus = () => {
     setIsFocused(true);
@@ -315,7 +307,6 @@ export default function LogScreen() {
           <TextInput
             style={[
               styles.textArea,
-              textInputGlowStyle,
               { 
                 backgroundColor: colors.surfaceContainerHighest + '80',
                 color: colors.onSurface,
@@ -375,28 +366,30 @@ export default function LogScreen() {
         </Animated.View>
 
         {/* Upload Zone */}
-        <AnimatedPressable 
-          style={[styles.uploadZone, { backgroundColor: colors.surfaceContainerLow }, uploadStyle]}
+        <Pressable 
           onPressIn={handleUploadPressIn}
           onPressOut={handleUploadPressOut}
         >
-          <Animated.View style={[styles.uploadIconContainer, { backgroundColor: colors.surfaceContainerHighest }, { transform: [{ scale: uploadIconScale.value }] }]}>
-            <Camera size={24} color={colors.primary} />
+          <Animated.View style={[styles.uploadZone, { backgroundColor: colors.surfaceContainerLow }, uploadStyle]}>
+            <Animated.View style={[styles.uploadIconContainer, { backgroundColor: colors.surfaceContainerHighest }, uploadIconAnimatedStyle]}>
+              <Camera size={24} color={colors.primary} />
+            </Animated.View>
+            <View>
+              <Text style={[styles.uploadTitle, { color: colors.onSurface }]}>Capture the moment</Text>
+              <Text style={[styles.uploadSubtitle, { color: colors.onSurfaceVariant }]}>Add a visual reference to your momentum</Text>
+            </View>
           </Animated.View>
-          <View>
-            <Text style={[styles.uploadTitle, { color: colors.onSurface }]}>Capture the moment</Text>
-            <Text style={[styles.uploadSubtitle, { color: colors.onSurfaceVariant }]}>Add a visual reference to your momentum</Text>
-          </View>
-        </AnimatedPressable>
+        </Pressable>
 
         {/* Submit Button */}
-        <AnimatedPressable 
-          style={[styles.submitButton, { backgroundColor: colors.primary }, submitStyle]}
+        <Pressable 
           onPress={handleSubmitPress}
         >
-          <Text style={[styles.submitButtonText, { color: colors.onPrimary }]}>Commit Entry</Text>
-          <ArrowRight size={20} color={colors.onPrimary} />
-        </AnimatedPressable>
+          <Animated.View style={[styles.submitButton, { backgroundColor: colors.primary }, submitStyle]}>
+            <Text style={[styles.submitButtonText, { color: colors.onPrimary }]}>Commit Entry</Text>
+            <ArrowRight size={20} color={colors.onPrimary} />
+          </Animated.View>
+        </Pressable>
 
         {/* Quote Decoration */}
         <Animated.View style={[styles.quoteSection, quoteStyle]}>

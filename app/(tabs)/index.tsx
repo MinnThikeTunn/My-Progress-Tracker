@@ -1,28 +1,45 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, ScrollView, View, Text, Pressable, Dimensions, Platform, ImageBackground } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Orbit, Flame, TrendingUp } from 'lucide-react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  useAnimatedProps,
-  withRepeat,
-  withTiming,
-  withDelay,
-  withSpring,
-  Easing,
-  withSequence,
-  runOnJS,
-} from 'react-native-reanimated';
-import Svg, { Path, Defs, LinearGradient, Stop, G } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import { Flame, Orbit, TrendingUp } from 'lucide-react-native';
+import React, { useEffect } from 'react';
+import { Dimensions, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming
+} from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import Colors from '@/constants/Colors';
-import { useThemeStore } from '@/hooks/useThemeStore';
-import { ANIMATION_DURATION, SPRING_CONFIGS, shouldReduceMotion } from '@/utils/animations';
 import { useFlameAnimation } from '@/hooks/useFlameAnimation';
+import { useThemeStore } from '@/hooks/useThemeStore';
+import { ANIMATION_DURATION, shouldReduceMotion } from '@/utils/animations';
 
 const { width } = Dimensions.get('window');
+
+const ScoreDisplay = ({ scoreValue, color }: { scoreValue: any, color: string }) => {
+  const [score, setScore] = React.useState(0);
+
+  // Sync reanimated value to JS thread for text rendering (no crash on RN 0.77 / React 19)
+  useAnimatedReaction(
+    () => scoreValue.value,
+    (v: number) => {
+      runOnJS(setScore)(v);
+    }
+  );
+
+  return (
+    <Text style={[styles.momentumScore, { color }]}>
+      {score.toFixed(0)}
+    </Text>
+  );
+};
 
 const PHOTOS = [
   'https://lh3.googleusercontent.com/aida-public/AB6AXuBJdQBGugVp3lIEj1gxF9MEobyeV7N7DGa6p9MTLPVZwzeWGkqUCmBh04u2jTNUuM9M1OmQQ7nAsNIFmYGlJbI99XeQVwdg6_dsIUrQ5MiBX-toATuVNRcWiZERtCh_O20yq9lVoY1CFHOzXaDmJAa_yfgQ6cTmHC6nT4Fip5zHe8w_1utkJStHMNAgr9KgVOelMfifSSfN3nd_UGIn0blc-8qoxWaYFXiOiAl1DOG1IYZ6ZVXcOMM0GsxNXIKp41zth7FYAHp4M3o',
@@ -31,7 +48,7 @@ const PHOTOS = [
   'https://lh3.googleusercontent.com/aida-public/AB6AXuBD9GCtgcwsqr8IspGAHR-jEk9uVxoPpA0xNkUJvz2fwg-BQTYYwdGSKzSv3o2rLCTT-B5-hEoqjXw87AAnGWzZ7n4LLxxcaFPh14iRaWCx9uNjy1AlyVtgjCegp6RCsD0SRD3J4TMvOUYaGyOJa1eem7RyVw8pKR4gRBmvyF8tlPVysLmLBI7AHV2RT-CTo467281h-TZhyStLROmuQUVU78TQaweC0Or8DLEeRi0CjIfyuE01qtFEQwWP-Xoj4x_DO1rEbcnAtb8'
 ];
 
-const AnimatedOrbit = Animated.createAnimatedComponent(Orbit);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const PulsingNode = ({ x, y, r, color, delay = 0 }: { x: number, y: number, r: number, color: string, delay?: number }) => {
   const scale = useSharedValue(1);
@@ -59,8 +76,6 @@ const PulsingNode = ({ x, y, r, color, delay = 0 }: { x: number, y: number, r: n
     </View>
   );
 };
-
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const BRANCHES = [
   { d: "M100 190 L100 150", delay: 0 },
@@ -94,10 +109,11 @@ const AnimatedBranch = ({ d, delay }: { d: string, delay: number }) => {
   }, [delay]);
 
   const animatedProps = useAnimatedProps(() => ({
-    opacity: opacity.value,
+    strokeOpacity: opacity.value,
+    fillOpacity: opacity.value,
   }));
 
-  return <AnimatedPath d={d} animatedProps={animatedProps} />;
+  return <AnimatedPath d={d} animatedProps={animatedProps as any} />;
 };
 
 const FractalTree = () => {
@@ -403,6 +419,12 @@ export default function HomeScreen() {
     transform: [{ scale: 1 }],
   }));
 
+  const animatedTextProps = useAnimatedProps(() => {
+    return {
+      text: scoreValue.value.toFixed(0),
+    } as any;
+  });
+
   const scoreGlowStyle = useAnimatedStyle(() => ({
     opacity: scoreGlow.value,
   }));
@@ -441,7 +463,9 @@ export default function HomeScreen() {
       {/* Header */}
       <Animated.View style={[styles.header, headerStyle]}>
         <View style={styles.headerLeft}>
-          <AnimatedOrbit size={24} color={colors.primary} style={orbitStyle} />
+          <Animated.View style={orbitStyle}>
+            <Orbit size={24} color={colors.primary} />
+          </Animated.View>
           <Text style={[styles.logoText, { color: colors.primary }]}>MOMENTUM MIRROR</Text>
         </View>
         <Animated.View style={[styles.scoreBadge, { backgroundColor: colors.surfaceContainerHigh, borderColor: colors.outlineVariant + '40' }, scoreBadgeStyle]}>
@@ -454,9 +478,7 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           <View style={styles.heroText}>
             <Animated.View style={[scoreGlowStyle, { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: colors.primary + '40', top: '50%', left: '50%', marginLeft: -60, marginTop: -60 }]} />
-            <Animated.Text style={[styles.momentumScore, { color: colors.primary }, scoreStyle]}>
-              {scoreValue.value.toFixed(0)}
-            </Animated.Text>
+            <ScoreDisplay scoreValue={scoreValue} color={colors.primary} />
             <Text style={[styles.momentumLabel, { color: colors.onSurfaceVariant }]}>GLOBAL MOMENTUM</Text>
           </View>
           
